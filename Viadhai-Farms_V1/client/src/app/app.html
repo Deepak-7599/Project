@@ -1,0 +1,37 @@
+<header class="site-header">
+  <a class="brand" routerLink="/" aria-label="Viadhai Farms home">
+    <span class="brand-mark">V</span>
+    <span class="brand-name">VIADHAI <b>FARMS</b><small>ROOTED IN GOODNESS</small></span>
+  </a>
+
+  <nav aria-label="Main navigation">
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
+    @if (auth.activeUser; as user) {
+      @if (user.role === 'Admin') {
+        <a routerLink="/admin/products" routerLinkActive="active">Products</a>
+        <a routerLink="/admin/about" routerLinkActive="active">About Us</a>
+        <a routerLink="/admin/customers" routerLinkActive="active">Customers</a>
+        <a routerLink="/admin/enquiries" routerLinkActive="active">Enquiries</a>
+        <a routerLink="/admin/accounts/new" routerLinkActive="active">Add Admin</a>
+      } @else {
+        <a routerLink="/products" routerLinkActive="active">Products</a>
+        <a routerLink="/about" routerLinkActive="active">About Us</a>
+        <a routerLink="/enquiries/new" routerLinkActive="active">Enquire</a>
+      }
+      <button class="nav-action" type="button" (click)="logout()">Log out</button>
+    } @else {
+      <a routerLink="/login" routerLinkActive="active">Log in</a>
+      <a class="nav-cta" routerLink="/register">Create account</a>
+    }
+  </nav>
+</header>
+
+<main>
+  <router-outlet />
+</main>
+
+<footer class="site-footer">
+  <span>VIADHAI FARMS</span>
+  <span>Grown with care. Shared with goodness.</span>
+  <span>© {{ currentYear }} Viadhai Farms</span>
+</footer>

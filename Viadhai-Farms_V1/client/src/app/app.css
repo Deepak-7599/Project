@@ -1,0 +1,128 @@
+:host {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+}
+
+.site-header {
+  align-items: center;
+  background: var(--color-paper);
+  border-bottom: 1px solid var(--color-line);
+  display: flex;
+  justify-content: space-between;
+  min-height: 78px;
+  padding: 0 clamp(20px, 7vw, 112px);
+}
+
+.brand {
+  align-items: center;
+  color: var(--color-green);
+  display: inline-flex;
+  gap: 11px;
+  letter-spacing: 1.7px;
+  text-decoration: none;
+}
+
+.brand-mark {
+  align-items: center;
+  border: 1px solid var(--color-green-soft);
+  border-radius: 50%;
+  color: var(--color-green);
+  display: inline-flex;
+  font-family: var(--font-display);
+  font-size: 23px;
+  height: 40px;
+  justify-content: center;
+  width: 40px;
+}
+
+.brand-name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.brand-name b {
+  color: var(--color-gold);
+  font-weight: 500;
+}
+
+.brand-name small {
+  color: var(--color-muted);
+  display: block;
+  font-size: 8px;
+  letter-spacing: 2px;
+  margin-top: 5px;
+}
+
+nav {
+  align-items: center;
+  display: flex;
+  gap: clamp(12px, 2.4vw, 32px);
+}
+
+nav a,
+.nav-action {
+  background: transparent;
+  border: 0;
+  color: var(--color-green);
+  font: inherit;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+nav a.active {
+  color: var(--color-gold-dark);
+}
+
+.nav-cta {
+  border: 1px solid var(--color-green-soft);
+  padding: 10px 14px;
+}
+
+.nav-action {
+  cursor: pointer;
+  padding: 10px 0;
+}
+
+main {
+  flex: 1;
+}
+
+.site-footer {
+  align-items: center;
+  background: var(--color-green);
+  color: #f3f1e8;
+  display: flex;
+  font-size: 11px;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px clamp(20px, 7vw, 112px);
+}
+
+.site-footer span:first-child {
+  letter-spacing: 1.8px;
+}
+
+.site-footer span:nth-child(2) {
+  color: #d3d8c6;
+}
+
+@media (max-width: 760px) {
+  .site-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+    padding-bottom: 14px;
+    padding-top: 14px;
+  }
+
+  nav {
+    flex-wrap: wrap;
+    gap: 12px 18px;
+  }
+
+  .site-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

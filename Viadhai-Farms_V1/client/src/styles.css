@@ -1,0 +1,125 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap');
+
+:root {
+  color-scheme: light;
+  --color-green: #294434;
+  --color-green-soft: #708568;
+  --color-gold: #b88225;
+  --color-gold-dark: #956719;
+  --color-paper: #fbfaf6;
+  --color-cream: #f1efe6;
+  --color-line: #e6e3d8;
+  --color-muted: #77796d;
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body: 'DM Sans', Arial, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-green);
+  font-family: var(--font-body);
+  font-synthesis: none;
+  font-weight: 400;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #d5a23f;
+  outline-offset: 3px;
+}
+
+.button {
+  align-items: center;
+  background: var(--color-green);
+  border: 0;
+  color: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 13px;
+  justify-content: center;
+  min-height: 46px;
+  padding: 12px 19px;
+  text-decoration: none;
+  transition: background-color 140ms ease;
+}
+
+.button:hover {
+  background: #1d3528;
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.eyebrow {
+  color: var(--color-gold-dark);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2.2px;
+  text-transform: uppercase;
+}
+
+.form-field {
+  display: block;
+  font-size: 12px;
+  margin: 0 0 16px;
+}
+
+.form-field input {
+  background: #fff;
+  border: 1px solid #dcdacf;
+  border-radius: 0;
+  color: var(--color-green);
+  display: block;
+  margin-top: 7px;
+  min-height: 44px;
+  padding: 10px 12px;
+  width: 100%;
+}
+
+.field-error,
+.form-error {
+  color: #9c3d2e;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.field-error {
+  display: block;
+  margin-top: 5px;
+}
+
+.form-error {
+  background: #fff0eb;
+  border: 1px solid #edc9bc;
+  margin-bottom: 16px;
+  padding: 10px 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

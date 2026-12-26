@@ -1,0 +1,135 @@
+# Viadhai Farms
+
+Fresh Angular and ASP.NET Core project. Modules 1–3 establish the
+application, ASP.NET Core Identity, SQL Server persistence, initial business
+schema, role-based authentication, and Admin product management. About Us,
+enquiry, and remaining administration feature routes are guarded placeholders
+for later modules.
+
+## Stack
+
+- Angular 22
+- ASP.NET Core Web API on .NET 10
+- Entity Framework Core with SQL Server
+- ASP.NET Core Identity and JWT roles (`Admin`, `Customer`)
+
+## Database
+
+The initial migration creates the standard Identity tables
+(`AspNetUsers`, `AspNetRoles`, user/role claims, logins, tokens, and role
+memberships) plus:
+
+- `CustomerProfiles`, one-to-one with `AspNetUsers`
+- `Products`, with `IsDeleted` soft-delete filtering
+- `ProductImages`, retained when a product is soft-deleted
+- `Enquiries`, with customer/product foreign keys and buyer-detail snapshots
+- `AboutContent`, with unique section keys and an updating-user foreign key
+
+Enquiries restrict physical deletion of referenced users and products. Product
+soft delete is applied by the EF Core context and normal product queries exclude
+deleted rows.
+Customer profiles store the customer's marketing consent decision and its UTC
+capture time.
+Products include turmeric type, price, currency, unit, short description,
+specification, and uses. The API seeds sample Erode Special, Salem Turmeric,
+and Lakadong Turmeric records at INR 100/kg when absent.
+
+On startup, the API applies EF migrations, seeds the `Admin` and `Customer`
+roles, and creates the configured first Admin if absent. It does not reset an
+existing Admin password. Public registration always assigns the `Customer`
+role. Customer registration records the marketing consent answer and the UTC
+time when the choice was submitted. Admin account creation is restricted to an
+authenticated Admin. Login and registration requests are rate-limited per
+client IP (10 login attempts per minute; 5 registrations per 15 minutes).
+
+## Local setup
+
+Prerequisites: .NET 10 SDK, Node.js 26 LTS, npm, and SQL Server or Docker.
+
+1. Copy `.env.example` to `.env`, replace the placeholder with a strong local
+   SQL Server password, then start SQL Server:
+
+   ```sh
+   docker compose up -d
+   ```
+
+2. Configure API settings through .NET user-secrets (or environment variables).
+   Never commit the actual values:
+
+   ```sh
+   dotnet user-secrets set "ConnectionStrings:Default" "Server=localhost,1433;Database=ViadhaiFarms;User Id=sa;Password=YOUR_LOCAL_DB_PASSWORD;Encrypt=True;TrustServerCertificate=True" --project api
+   dotnet user-secrets set "Jwt:Key" "REPLACE_WITH_A_RANDOM_SECRET_OF_AT_LEAST_32_BYTES" --project api
+   dotnet user-secrets set "Jwt:Issuer" "ViadhaiFarms" --project api
+   dotnet user-secrets set "Jwt:Audience" "ViadhaiFarms.Web" --project api
+   dotnet user-secrets set "BootstrapAdmin:Email" "admin@example.com" --project api
+   dotnet user-secrets set "BootstrapAdmin:Password" "REPLACE_WITH_A_STRONG_ADMIN_PASSWORD" --project api
+   ```
+
+   The Admin password must satisfy Identity's policy: at least 12 characters
+   with uppercase, lowercase, a digit, and a non-alphanumeric character.
+
+3. Run the API and Angular client in separate terminals:
+
+   ```sh
+   dotnet run --project api
+   ```
+
+   ```sh
+   cd client
+   npm install
+   npm start
+   ```
+
+   The API listens at `http://localhost:5050`; Angular listens at
+   `http://localhost:4200`. EF Core applies migrations and seeds roles/Admin
+   before the API begins serving requests.
+
+## API endpoints in this module
+
+| Method | Path | Allowed role |
+| --- | --- | --- |
+| GET | `/api/products` | Customer, Admin |
+| GET | `/api/products/{id}` | Customer, Admin |
+| GET | `/api/products/images/{fileName}` | Customer, Admin |
+| POST | `/api/admin/products` | Admin |
+| PUT | `/api/admin/products/{id}` | Admin |
+| DELETE | `/api/admin/products/{id}` | Admin (soft delete) |
+| POST | `/api/admin/products/{id}/images` | Admin |
+| DELETE | `/api/admin/products/{id}/images/{imageId}` | Admin |
+| POST | `/api/auth/register` | Guest |
+| POST | `/api/auth/admins` | Admin |
+| GET | `/api/auth/admins/{id}` | Admin |
+| POST | `/api/auth/login` | Guest |
+| GET | `/api/auth/me` | Customer, Admin |
+| GET | `/health` | Guest |
+
+OpenAPI is available at `/openapi/v1.json` in Development. The API independently
+validates JWT signatures and role claims; Angular guards are not an API security
+boundary. Identity hashes passwords and applies lockout after repeated failed
+sign-in attempts.
+
+## Angular routes
+
+- `/` — Home, all roles
+- `/register`, `/login` — Guest-only; customer form captures company, country,
+  international mobile (`+` country code), password, and optional unchecked-by-default marketing consent
+- `/products`, `/products/:id`, `/about`, `/enquiries/new` — Customer or Admin
+- `/admin/products`, `/admin/about`, `/admin/customers`, `/admin/enquiries`,
+  `/admin/accounts/new` — Admin
+
+The Admin `/admin/products` route provides product CRUD and image management.
+Product images are kept outside the repository in the local application data
+directory by default; `Storage:ProductImagesPath` can override that location.
+Uploads accept JPEG, PNG, and WebP files up to 5 MiB each, with up to 10 images
+per product; the API verifies image signatures/content independently of client
+MIME claims. Product read pages and the other business routes remain
+access-controlled placeholders until their modules are built. Logout clears
+the browser session and returns to Home; the JWT is stateless and is not
+server-revoked.
+
+## Validation
+
+```sh
+dotnet test ViadhaiFarms.sln
+cd client && npm run build
+```

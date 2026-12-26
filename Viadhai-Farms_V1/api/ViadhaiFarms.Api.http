@@ -1,0 +1,157 @@
+@ViadhaiFarms.Api_HostAddress = http://localhost:5050
+@accessToken = replace-with-a-jwt-from-login
+@customerToken = replace-with-a-customer-jwt-from-login
+@productId = 1
+
+### Health
+GET {{ViadhaiFarms.Api_HostAddress}}/health
+Accept: application/json
+
+###
+
+### Register a Customer
+POST {{ViadhaiFarms.Api_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "fullName": "Buyer Example",
+  "email": "buyer@example.com",
+  "password": "ExamplePassword!2026",
+  "companyName": "Example Imports",
+  "country": "United States",
+  "mobile": "+15550100000",
+  "marketingConsent": false
+}
+
+###
+
+### Log in
+POST {{ViadhaiFarms.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "buyer@example.com",
+  "password": "ExamplePassword!2026"
+}
+
+###
+
+### Get current account
+GET {{ViadhaiFarms.Api_HostAddress}}/api/auth/me
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+###
+
+### Create an Admin account (Admin only)
+POST {{ViadhaiFarms.Api_HostAddress}}/api/auth/admins
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "fullName": "New Farm Administrator",
+  "email": "new-admin@example.com",
+  "password": "ExampleAdmin!2026"
+}
+
+###
+
+### Customer is forbidden from creating an Admin account (403)
+POST {{ViadhaiFarms.Api_HostAddress}}/api/auth/admins
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "fullName": "Not An Admin",
+  "email": "denied-admin@example.com",
+  "password": "ExampleAdmin!2026"
+}
+
+###
+
+### Get a created Admin account
+GET {{ViadhaiFarms.Api_HostAddress}}/api/auth/admins/1
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+###
+
+### List turmeric products (Customer/Admin)
+GET {{ViadhaiFarms.Api_HostAddress}}/api/products
+Authorization: Bearer {{customerToken}}
+Accept: application/json
+
+###
+
+### Get a turmeric product (Customer/Admin)
+GET {{ViadhaiFarms.Api_HostAddress}}/api/products/{{productId}}
+Authorization: Bearer {{customerToken}}
+Accept: application/json
+
+###
+
+### Get a product image (Customer/Admin; use a filename returned by the product API)
+GET {{ViadhaiFarms.Api_HostAddress}}/api/products/images/replace-with-a-returned-file-name.png
+Authorization: Bearer {{customerToken}}
+
+###
+
+### Create a turmeric product (Admin only)
+POST {{ViadhaiFarms.Api_HostAddress}}/api/admin/products
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "type": "Erode Special",
+  "price": 100,
+  "currency": "INR",
+  "unit": "kg",
+  "shortDescription": "Carefully prepared turmeric from the Erode growing region.",
+  "specification": "Whole dried turmeric fingers, sorted and packed to buyer requirements.",
+  "uses": "Suitable for culinary, spice-processing, and ingredient applications."
+}
+
+###
+
+### Update a turmeric product (Admin only)
+PUT {{ViadhaiFarms.Api_HostAddress}}/api/admin/products/{{productId}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "type": "Erode Special",
+  "price": 110,
+  "currency": "INR",
+  "unit": "kg",
+  "shortDescription": "Carefully prepared turmeric from the Erode growing region.",
+  "specification": "Whole dried turmeric fingers, sorted and packed to buyer requirements.",
+  "uses": "Suitable for culinary, spice-processing, and ingredient applications."
+}
+
+###
+
+### Upload product images (Admin only; multipart JPEG/PNG/WebP)
+POST {{ViadhaiFarms.Api_HostAddress}}/api/admin/products/{{productId}}/images
+Authorization: Bearer {{accessToken}}
+Content-Type: multipart/form-data; boundary=ViadhaiBoundary
+
+--ViadhaiBoundary
+Content-Disposition: form-data; name="images"; filename="turmeric.png"
+Content-Type: image/png
+
+< ./path-to-a-valid-image.png
+--ViadhaiBoundary--
+
+###
+
+### Remove a product image (Admin only)
+DELETE {{ViadhaiFarms.Api_HostAddress}}/api/admin/products/{{productId}}/images/1
+Authorization: Bearer {{accessToken}}
+
+###
+
+### Soft-delete a turmeric product (Admin only)
+DELETE {{ViadhaiFarms.Api_HostAddress}}/api/admin/products/{{productId}}
+Authorization: Bearer {{accessToken}}
+
+###

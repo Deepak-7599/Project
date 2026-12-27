@@ -86,11 +86,19 @@ Prerequisites: .NET 10 SDK, Node.js 26 LTS, npm, and SQL Server or Docker.
 
 ## Single-site MonsterASP.NET deployment
 
-The API project builds the Angular production client as part of `dotnet publish`
-and includes it under `wwwroot`. In MonsterASP.NET Git deploy, select
-`api/ViadhaiFarms.Api.csproj` as the .NET application. The build environment
-must provide Node.js and npm because publish runs `npm ci` and `npm run build`
-from `client`.
+MonsterASP.NET blocks `npm` from its .NET build process. Build the Angular
+production files locally and copy them into the API's `wwwroot` before pushing:
+
+```sh
+cd Viadhai-Farms_V1/client
+npm ci
+npm run build:monster
+```
+
+Commit the generated `api/wwwroot` files with the source changes each time the
+Angular app changes. Monster then only needs to publish the .NET project; it
+does not need Node.js or npm. In Git deploy, select
+`Viadhai-Farms_V1/api/ViadhaiFarms.Api.csproj` as the .NET application.
 
 Set production secrets as website environment variables, including
 `ConnectionStrings__Default`, `Jwt__Key`, `Jwt__Issuer`, `Jwt__Audience`,

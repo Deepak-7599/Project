@@ -1,0 +1,1 @@
+import{ct as g,jt as re,k as M,tt as Zh}from"./main-VA5D5MKD.js";function w(t){t||(t=g(re));let i=new M(e=>{if(t.destroyed){e.next();return}return t.onDestroy(e.next.bind(e))});return e=>e.pipe(Zh(i))}export{w as t};

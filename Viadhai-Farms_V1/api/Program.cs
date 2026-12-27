@@ -62,11 +62,16 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddRateLimiter(AuthRateLimiting.Configure);
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
-    policy.WithOrigins(builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
-                       ?? ["http://localhost:4200"])
-        .AllowAnyHeader()
-        .AllowAnyMethod()));
+{
+    if (allowedOrigins.Length > 0)
+    {
+        policy.WithOrigins(allowedOrigins)
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    }
+}));
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -90,6 +95,8 @@ var app = builder.Build();
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+app.UseDefaultFiles();
+app.UseStaticFiles();
 app.UseRouting();
 app.UseCors();
 app.UseRateLimiter();
@@ -107,6 +114,22 @@ app.MapGet("/health", () => TypedResults.Ok(new { status = "ok" }))
     .WithSummary("Check API availability");
 app.MapAuthEndpoints();
 app.MapProductEndpoints();
+var spaIndexPath = Path.Combine(
+    app.Environment.WebRootPath ?? Path.Combine(app.Environment.ContentRootPath, "wwwroot"),
+    "index.html");
+app.MapFallback(async context =>
+{
+    if ((context.Request.Method != HttpMethods.Get && context.Request.Method != HttpMethods.Head) ||
+        context.Request.Path.StartsWithSegments("/api") ||
+        !File.Exists(spaIndexPath))
+    {
+        context.Response.StatusCode = StatusCodes.Status404NotFound;
+        return;
+    }
+
+    context.Response.ContentType = "text/html";
+    await context.Response.SendFileAsync(spaIndexPath, context.RequestAborted);
+});
 
 await using (var scope = app.Services.CreateAsyncScope())
 {

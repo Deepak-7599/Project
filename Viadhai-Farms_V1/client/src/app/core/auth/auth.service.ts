@@ -9,7 +9,7 @@ import {
   RegisterRequest,
 } from './auth.models';
 
-export const apiBaseUrl = 'http://localhost:5050/api';
+export const apiBaseUrl = '/api';
 const tokenStorageKey = 'viadhai.access-token';
 const userStorageKey = 'viadhai.auth-user';
 

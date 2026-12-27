@@ -70,7 +70,6 @@ export class ProductsApi {
   }
 
   loadImage(imageUrl: string): Observable<Blob> {
-    const absoluteUrl = new URL(imageUrl, `${apiBaseUrl}/`).toString();
-    return this.http.get(absoluteUrl, { responseType: 'blob' });
+    return this.http.get(imageUrl, { responseType: 'blob' });
   }
 }

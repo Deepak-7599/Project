@@ -47,6 +47,23 @@ public sealed class ProductEndpointAuthorizationTests
     }
 
     [Fact]
+    public async Task GuestCanReadPublicProductSummariesWithoutExportDetails()
+    {
+        await using var app = CreateApp();
+        await app.StartAsync();
+        using var client = app.GetTestClient();
+
+        using var response = await client.GetAsync("/api/public/products");
+        var json = await response.Content.ReadAsStringAsync();
+        using var imageResponse = await client.GetAsync("/api/public/products/images/unknown.png");
+
+        Assert.Equal(StatusCodes.Status200OK, (int)response.StatusCode);
+        Assert.DoesNotContain("\"price\"", json, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("\"specification\"", json, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(StatusCodes.Status404NotFound, (int)imageResponse.StatusCode);
+    }
+
+    [Fact]
     public async Task AdminCanCreateProduct()
     {
         await using var app = CreateApp();
@@ -134,6 +151,17 @@ public sealed class ProductEndpointAuthorizationTests
 
     private sealed class TestProductService : IProductService
     {
+        public Task<IReadOnlyList<PublicProductResponse>> GetPublicAsync(
+            CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<PublicProductResponse>>(
+            [
+                new PublicProductResponse(
+                    1,
+                    "Erode Special",
+                    "Carefully prepared turmeric.",
+                    [])
+            ]);
+
         public Task<IReadOnlyList<ProductResponse>> GetAllAsync(CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<ProductResponse>>([]);
 

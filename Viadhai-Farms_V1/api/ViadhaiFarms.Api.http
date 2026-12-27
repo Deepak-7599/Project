@@ -2,6 +2,8 @@
 @accessToken = replace-with-a-jwt-from-login
 @customerToken = replace-with-a-customer-jwt-from-login
 @productId = 1
+@aboutId = 1
+@enquiryId = 1
 
 ### Health
 GET {{ViadhaiFarms.Api_HostAddress}}/health
@@ -90,6 +92,17 @@ Accept: application/json
 
 ###
 
+### List public product summaries (Guest; excludes price and specification)
+GET {{ViadhaiFarms.Api_HostAddress}}/api/public/products
+Accept: application/json
+
+###
+
+### Get a public product image (Guest; use a filename returned by the public product API)
+GET {{ViadhaiFarms.Api_HostAddress}}/api/public/products/images/replace-with-a-returned-file-name.png
+
+###
+
 ### Get a product image (Customer/Admin; use a filename returned by the product API)
 GET {{ViadhaiFarms.Api_HostAddress}}/api/products/images/replace-with-a-returned-file-name.png
 Authorization: Bearer {{customerToken}}
@@ -152,6 +165,126 @@ Authorization: Bearer {{accessToken}}
 
 ### Soft-delete a turmeric product (Admin only)
 DELETE {{ViadhaiFarms.Api_HostAddress}}/api/admin/products/{{productId}}
+Authorization: Bearer {{accessToken}}
+
+###
+
+### List published About Us sections (Customer/Admin)
+GET {{ViadhaiFarms.Api_HostAddress}}/api/about
+Authorization: Bearer {{customerToken}}
+Accept: application/json
+
+###
+
+### List all About Us sections, including drafts (Admin only)
+GET {{ViadhaiFarms.Api_HostAddress}}/api/admin/about
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+###
+
+### Get an About Us section (Admin only)
+GET {{ViadhaiFarms.Api_HostAddress}}/api/admin/about/{{aboutId}}
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+###
+
+### Create an About Us section (Admin only)
+POST {{ViadhaiFarms.Api_HostAddress}}/api/admin/about
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "sectionKey": "our-story",
+  "title": "Our story",
+  "body": "Viadhai Farms brings carefully sourced turmeric to buyers around the world.",
+  "imageUrl": null,
+  "displayOrder": 1,
+  "isPublished": true
+}
+
+###
+
+### Update an About Us section (Admin only)
+PUT {{ViadhaiFarms.Api_HostAddress}}/api/admin/about/{{aboutId}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "sectionKey": "our-story",
+  "title": "Our story",
+  "body": "Viadhai Farms brings carefully sourced turmeric to buyers around the world.",
+  "imageUrl": null,
+  "displayOrder": 1,
+  "isPublished": true
+}
+
+###
+
+### Duplicate section key returns 409 Conflict (Admin only)
+POST {{ViadhaiFarms.Api_HostAddress}}/api/admin/about
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "sectionKey": "our-story",
+  "title": "A second story section",
+  "body": "This key should already be in use.",
+  "imageUrl": null,
+  "displayOrder": 2,
+  "isPublished": false
+}
+
+###
+
+### Submit a product enquiry (Customer only; saved before email notification)
+POST {{ViadhaiFarms.Api_HostAddress}}/api/enquiries
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "productId": {{productId}},
+  "buyerCompanyName": "Example Imports",
+  "buyerContactName": "Buyer Example",
+  "buyerEmail": "buyer@example.com",
+  "buyerMobile": "+14155550123",
+  "buyerCountry": "United States",
+  "quantityRequired": 125.5,
+  "quantityUnit": "kg",
+  "message": "Please share the export specifications."
+}
+
+###
+
+### Invalid enquiry product returns 404 (Customer only)
+POST {{ViadhaiFarms.Api_HostAddress}}/api/enquiries
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "productId": 999999,
+  "buyerCompanyName": "Example Imports",
+  "buyerContactName": "Buyer Example",
+  "buyerEmail": "buyer@example.com",
+  "buyerMobile": "+14155550123",
+  "buyerCountry": "United States",
+  "quantityRequired": 125.5,
+  "quantityUnit": "kg",
+  "message": "Please share the export specifications."
+}
+
+###
+
+### Read an enquiry (own enquiry for Customer; any enquiry for Admin)
+GET {{ViadhaiFarms.Api_HostAddress}}/api/enquiries/{{enquiryId}}
+Authorization: Bearer {{customerToken}}
+Accept: application/json
+
+###
+
+### Delete an About Us section (Admin only)
+DELETE {{ViadhaiFarms.Api_HostAddress}}/api/admin/about/{{aboutId}}
 Authorization: Bearer {{accessToken}}
 
 ###

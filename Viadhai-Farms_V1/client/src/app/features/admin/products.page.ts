@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize, map, of, switchMap, tap } from 'rxjs';
-import { Product, ProductImage, ProductRequest, ProductsApi } from './products.api';
+import { Product, ProductImage, ProductRequest, ProductsApi } from '../products/products.api';
 
 @Component({
   imports: [CommonModule, ReactiveFormsModule],

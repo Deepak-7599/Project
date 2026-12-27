@@ -335,6 +335,10 @@ namespace ViadhaiFarms.Api.Infrastructure.Persistence.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<string>("BuyerContactName")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
                     b.Property<string>("BuyerCountry")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
@@ -362,6 +366,14 @@ namespace ViadhaiFarms.Api.Infrastructure.Persistence.Migrations
                     b.Property<int>("ProductId")
                         .HasColumnType("int");
 
+                    b.Property<decimal?>("QuantityRequired")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<string>("QuantityUnit")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
@@ -375,7 +387,10 @@ namespace ViadhaiFarms.Api.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("ProductId", "CreatedAt");
 
-                    b.ToTable("Enquiries");
+                    b.ToTable("Enquiries", t =>
+                        {
+                            t.HasCheckConstraint("CK_Enquiries_QuantityRequired_Positive", "[QuantityRequired] IS NULL OR [QuantityRequired] > 0");
+                        });
                 });
 
             modelBuilder.Entity("ViadhaiFarms.Api.Domain.Entities.Product", b =>

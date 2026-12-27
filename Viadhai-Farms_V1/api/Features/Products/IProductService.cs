@@ -4,6 +4,7 @@ namespace ViadhaiFarms.Api.Features.Products;
 
 public interface IProductService
 {
+    Task<IReadOnlyList<PublicProductResponse>> GetPublicAsync(CancellationToken cancellationToken);
     Task<IReadOnlyList<ProductResponse>> GetAllAsync(CancellationToken cancellationToken);
     Task<ProductResponse?> GetByIdAsync(int id, CancellationToken cancellationToken);
     Task<ProductResponse> CreateAsync(ProductRequest request, CancellationToken cancellationToken);

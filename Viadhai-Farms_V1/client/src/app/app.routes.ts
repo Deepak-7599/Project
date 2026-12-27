@@ -27,26 +27,24 @@ export const routes: Routes = [
   {
     path: 'products',
     canActivate: [roleGuard(['Customer', 'Admin'])],
-    loadComponent: rolePlaceholder,
-    data: { title: 'Products' },
+    loadComponent: () =>
+      import('./features/products/products.page').then((module) => module.ProductsPage),
   },
   {
     path: 'products/:id',
     canActivate: [roleGuard(['Customer', 'Admin'])],
-    loadComponent: rolePlaceholder,
-    data: { title: 'Product details' },
+    loadComponent: () =>
+      import('./features/products/product-detail.page').then((module) => module.ProductDetailPage),
   },
   {
     path: 'about',
     canActivate: [roleGuard(['Customer', 'Admin'])],
-    loadComponent: rolePlaceholder,
-    data: { title: 'About Us' },
+    loadComponent: () =>
+      import('./features/about/about.page').then((module) => module.AboutPage),
   },
   {
     path: 'enquiries/new',
-    canActivate: [roleGuard(['Customer', 'Admin'])],
-    loadComponent: rolePlaceholder,
-    data: { title: 'Product enquiry' },
+    redirectTo: 'products',
   },
   {
     path: 'admin/products',
@@ -57,8 +55,8 @@ export const routes: Routes = [
   {
     path: 'admin/about',
     canActivate: [roleGuard(['Admin'])],
-    loadComponent: rolePlaceholder,
-    data: { title: 'Manage About Us content' },
+    loadComponent: () =>
+      import('./features/admin/about.page').then((module) => module.ManageAboutPage),
   },
   {
     path: 'admin/customers',

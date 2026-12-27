@@ -7,7 +7,9 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using ViadhaiFarms.Api.Domain.Entities;
+using ViadhaiFarms.Api.Features.About;
 using ViadhaiFarms.Api.Features.Auth;
+using ViadhaiFarms.Api.Features.Enquiries;
 using ViadhaiFarms.Api.Features.Products;
 using ViadhaiFarms.Api.Infrastructure.Persistence;
 using ViadhaiFarms.Api.Middleware;
@@ -53,6 +55,11 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
     .AddSignInManager();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddSingleton<ITokenIssuer, TokenIssuer>();
+builder.Services.AddScoped<IAboutService, AboutService>();
+builder.Services.AddScoped<IEnquiryService, EnquiryService>();
+builder.Services.AddSingleton<IEnquiryEmailSender, SmtpEnquiryEmailSender>();
+builder.Services.Configure<SmtpSettings>(
+    builder.Configuration.GetSection(SmtpSettings.SectionName));
 builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddSingleton<IProductImageStorage, ProductImageStorage>();
 builder.Services.AddValidation();
@@ -99,9 +106,9 @@ app.UseDefaultFiles();
 app.UseStaticFiles();
 app.UseRouting();
 app.UseCors();
-app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 if (app.Environment.IsDevelopment())
 {
@@ -114,6 +121,8 @@ app.MapGet("/health", () => TypedResults.Ok(new { status = "ok" }))
     .WithSummary("Check API availability");
 app.MapAuthEndpoints();
 app.MapProductEndpoints();
+app.MapAboutEndpoints();
+app.MapEnquiryEndpoints();
 var spaIndexPath = Path.Combine(
     app.Environment.WebRootPath ?? Path.Combine(app.Environment.ContentRootPath, "wwwroot"),
     "index.html");

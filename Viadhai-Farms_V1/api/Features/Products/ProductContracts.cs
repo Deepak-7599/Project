@@ -42,6 +42,20 @@ public sealed record ProductImageResponse(
     int DisplayOrder,
     bool IsPrimary);
 
+/// <summary>Image metadata exposed on the public product showcase.</summary>
+public sealed record PublicProductImageResponse(
+    string ImageUrl,
+    string? AltText,
+    int DisplayOrder,
+    bool IsPrimary);
+
+/// <summary>A public product summary that excludes export price and specification.</summary>
+public sealed record PublicProductResponse(
+    int Id,
+    string Type,
+    string ShortDescription,
+    IReadOnlyList<PublicProductImageResponse> Images);
+
 /// <summary>Product details and associated images returned by the API.</summary>
 public sealed record ProductResponse(
     int Id,

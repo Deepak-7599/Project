@@ -1,10 +1,8 @@
 # Viadhai Farms
 
-Fresh Angular and ASP.NET Core project. Modules 1–3 establish the
-application, ASP.NET Core Identity, SQL Server persistence, initial business
-schema, role-based authentication, and Admin product management. About Us,
-enquiry, and remaining administration feature routes are guarded placeholders
-for later modules.
+Angular and ASP.NET Core website for Viadhai Farms. The application includes
+ASP.NET Core Identity, SQL Server persistence, role-based authentication,
+product and About Us management, and customer product enquiries.
 
 ## Stack
 
@@ -63,10 +61,21 @@ Prerequisites: .NET 10 SDK, Node.js 26 LTS, npm, and SQL Server or Docker.
    dotnet user-secrets set "Jwt:Audience" "ViadhaiFarms.Web" --project api
    dotnet user-secrets set "BootstrapAdmin:Email" "admin@example.com" --project api
    dotnet user-secrets set "BootstrapAdmin:Password" "REPLACE_WITH_A_STRONG_ADMIN_PASSWORD" --project api
+   dotnet user-secrets set "Smtp:Host" "YOUR_SMTP_HOST" --project api
+   dotnet user-secrets set "Smtp:Port" "587" --project api
+   dotnet user-secrets set "Smtp:UserName" "YOUR_SMTP_USERNAME" --project api
+   dotnet user-secrets set "Smtp:Password" "YOUR_SMTP_PASSWORD" --project api
+   dotnet user-secrets set "Smtp:FromAddress" "YOUR_VERIFIED_SENDER_ADDRESS" --project api
+   dotnet user-secrets set "Smtp:AdminRecipient" "YOUR_ADMIN_EMAIL" --project api
+   dotnet user-secrets set "Smtp:UseStartTls" "true" --project api
    ```
 
    The Admin password must satisfy Identity's policy: at least 12 characters
    with uppercase, lowercase, a digit, and a non-alphanumeric character.
+   Keep SMTP credentials out of source control. The equivalent environment
+   variable names use double underscores, such as `Smtp__Host` and
+   `Smtp__Password`. SMTP settings are optional while developing; without valid
+   settings, enquiries are still saved and the notification failure is logged.
 
 3. Run the API and Angular client in separate terminals:
 
@@ -91,6 +100,8 @@ Prerequisites: .NET 10 SDK, Node.js 26 LTS, npm, and SQL Server or Docker.
 | GET | `/api/products` | Customer, Admin |
 | GET | `/api/products/{id}` | Customer, Admin |
 | GET | `/api/products/images/{fileName}` | Customer, Admin |
+| POST | `/api/enquiries` | Customer |
+| GET | `/api/enquiries/{id}` | Owning Customer, Admin |
 | POST | `/api/admin/products` | Admin |
 | PUT | `/api/admin/products/{id}` | Admin |
 | DELETE | `/api/admin/products/{id}` | Admin (soft delete) |
@@ -108,24 +119,29 @@ validates JWT signatures and role claims; Angular guards are not an API security
 boundary. Identity hashes passwords and applies lockout after repeated failed
 sign-in attempts.
 
+Enquiry submission is limited to 5 attempts per Customer per 5 minutes. The
+API saves the enquiry before sending the SMTP notification to the configured
+Admin recipient; a mail failure does not remove the enquiry.
+
 ## Angular routes
 
 - `/` — Home, all roles
 - `/register`, `/login` — Guest-only; customer form captures company, country,
   international mobile (`+` country code), password, and optional unchecked-by-default marketing consent
-- `/products`, `/products/:id`, `/about`, `/enquiries/new` — Customer or Admin
+- `/products`, `/products/:id`, `/about` — Customer or Admin
 - `/admin/products`, `/admin/about`, `/admin/customers`, `/admin/enquiries`,
   `/admin/accounts/new` — Admin
 
-The Admin `/admin/products` route provides product CRUD and image management.
+Product details provide an enquiry dialog prefilled from the signed-in
+Customer's profile. `/enquiries/new` redirects to `/products`. The Admin
+`/admin/products` route provides product CRUD and image management.
 Product images are kept outside the repository in the local application data
 directory by default; `Storage:ProductImagesPath` can override that location.
 Uploads accept JPEG, PNG, and WebP files up to 5 MiB each, with up to 10 images
 per product; the API verifies image signatures/content independently of client
-MIME claims. Product read pages and the other business routes remain
-access-controlled placeholders until their modules are built. Logout clears
-the browser session and returns to Home; the JWT is stateless and is not
-server-revoked.
+MIME claims. The Admin customer and enquiry list pages remain guarded
+placeholders for a later module. Logout clears the browser session and returns
+to Home; the JWT is stateless and is not server-revoked.
 
 ## Validation
 

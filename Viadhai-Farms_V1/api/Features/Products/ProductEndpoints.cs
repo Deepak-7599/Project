@@ -9,6 +9,21 @@ public static class ProductEndpoints
 {
     public static IEndpointRouteBuilder MapProductEndpoints(this IEndpointRouteBuilder endpoints)
     {
+        var publicProducts = endpoints.MapGroup("/api/public/products")
+            .WithTags("Public Products");
+        publicProducts.MapGet("/", GetPublicAsync)
+            .AllowAnonymous()
+            .WithName("GetPublicProducts")
+            .WithSummary("List public turmeric product summaries")
+            .WithDescription("Returns product names, short descriptions, and images without price or specification.")
+            .Produces<IReadOnlyList<PublicProductResponse>>();
+        publicProducts.MapGet("/images/{fileName}", GetImage)
+            .AllowAnonymous()
+            .WithName("GetPublicProductImage")
+            .WithSummary("Get an image displayed on the public product showcase")
+            .Produces(StatusCodes.Status200OK)
+            .Produces(StatusCodes.Status404NotFound);
+
         var products = endpoints.MapGroup("/api/products")
             .WithTags("Products")
             .RequireAuthorization(policy => policy.RequireRole(UserRoles.Admin, UserRoles.Customer));
@@ -85,6 +100,11 @@ public static class ProductEndpoints
 
         return endpoints;
     }
+
+    private static async Task<Ok<IReadOnlyList<PublicProductResponse>>> GetPublicAsync(
+        IProductService productService,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(await productService.GetPublicAsync(cancellationToken));
 
     private static async Task<Ok<IReadOnlyList<ProductResponse>>> GetAllAsync(
         IProductService productService,

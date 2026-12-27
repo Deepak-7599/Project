@@ -80,10 +80,16 @@ public sealed class FarmsDbContext(
 
         modelBuilder.Entity<Enquiry>(entity =>
         {
+            entity.ToTable(table => table.HasCheckConstraint(
+                "CK_Enquiries_QuantityRequired_Positive",
+                "[QuantityRequired] IS NULL OR [QuantityRequired] > 0"));
             entity.Property(enquiry => enquiry.BuyerCompanyName).HasMaxLength(200);
+            entity.Property(enquiry => enquiry.BuyerContactName).HasMaxLength(120);
             entity.Property(enquiry => enquiry.BuyerEmail).HasMaxLength(320).IsRequired();
             entity.Property(enquiry => enquiry.BuyerCountry).HasMaxLength(100);
             entity.Property(enquiry => enquiry.BuyerMobile).HasMaxLength(40);
+            entity.Property(enquiry => enquiry.QuantityRequired).HasPrecision(18, 3);
+            entity.Property(enquiry => enquiry.QuantityUnit).HasMaxLength(40);
             entity.Property(enquiry => enquiry.Message).HasMaxLength(4000).IsRequired();
             entity.Property(enquiry => enquiry.Status)
                 .HasConversion<string>()

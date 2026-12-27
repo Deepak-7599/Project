@@ -8,15 +8,16 @@
     <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
     @if (auth.activeUser; as user) {
       @if (user.role === 'Admin') {
-        <a routerLink="/admin/products" routerLinkActive="active">Products</a>
-        <a routerLink="/admin/about" routerLinkActive="active">About Us</a>
+        <a routerLink="/products" routerLinkActive="active">Products</a>
+        <a routerLink="/admin/products" routerLinkActive="active">Manage products</a>
+        <a routerLink="/about" routerLinkActive="active">About Us</a>
+        <a routerLink="/admin/about" routerLinkActive="active">Manage About</a>
         <a routerLink="/admin/customers" routerLinkActive="active">Customers</a>
         <a routerLink="/admin/enquiries" routerLinkActive="active">Enquiries</a>
         <a routerLink="/admin/accounts/new" routerLinkActive="active">Add Admin</a>
       } @else {
         <a routerLink="/products" routerLinkActive="active">Products</a>
         <a routerLink="/about" routerLinkActive="active">About Us</a>
-        <a routerLink="/enquiries/new" routerLinkActive="active">Enquire</a>
       }
       <button class="nav-action" type="button" (click)="logout()">Log out</button>
     } @else {

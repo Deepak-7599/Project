@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Security.Claims;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -12,6 +13,7 @@ public static class AuthRateLimiting
 
     public const string LoginPolicy = "auth-login";
     public const string RegistrationPolicy = "auth-register";
+    public const string EnquirySubmissionPolicy = "enquiry-submit";
 
     public static void Configure(RateLimiterOptions options)
     {
@@ -25,7 +27,7 @@ public static class AuthRateLimiting
             {
                 Status = StatusCodes.Status429TooManyRequests,
                 Title = "Too many requests.",
-                Detail = "Wait before trying this authentication action again.",
+                Detail = "Wait before trying this action again.",
                 Instance = context.HttpContext.Request.Path
             }, ProblemJsonOptions, cancellationToken);
         };
@@ -49,5 +51,21 @@ public static class AuthRateLimiting
                     QueueLimit = 0,
                     AutoReplenishment = true
                 }));
+        options.AddPolicy(EnquirySubmissionPolicy, context =>
+        {
+            var customerId = context.User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var partitionKey = string.IsNullOrWhiteSpace(customerId)
+                ? $"ip:{context.Connection.RemoteIpAddress?.ToString() ?? "unknown"}"
+                : $"customer:{customerId}";
+            return RateLimitPartition.GetFixedWindowLimiter(
+                partitionKey,
+                _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 5,
+                    Window = TimeSpan.FromMinutes(5),
+                    QueueLimit = 0,
+                    AutoReplenishment = true
+                });
+        });
     }
 }

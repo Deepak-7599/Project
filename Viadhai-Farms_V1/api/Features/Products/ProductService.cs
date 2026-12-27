@@ -9,6 +9,17 @@ public sealed class ProductService(
     FarmsDbContext database,
     IProductImageStorage imageStorage) : IProductService
 {
+    public async Task<IReadOnlyList<PublicProductResponse>> GetPublicAsync(
+        CancellationToken cancellationToken)
+    {
+        var products = await database.Products
+            .AsNoTracking()
+            .Include(product => product.Images)
+            .OrderBy(product => product.Type)
+            .ToListAsync(cancellationToken);
+        return products.Select(ToPublicResponse).ToArray();
+    }
+
     public async Task<IReadOnlyList<ProductResponse>> GetAllAsync(CancellationToken cancellationToken)
     {
         var products = await database.Products
@@ -210,6 +221,20 @@ public sealed class ProductService(
             product.Images
                 .OrderBy(image => image.DisplayOrder)
                 .Select(ToImageResponse)
+                .ToArray());
+
+    private static PublicProductResponse ToPublicResponse(Product product) =>
+        new(
+            product.Id,
+            product.Type,
+            product.ShortDescription,
+            product.Images
+                .OrderBy(image => image.DisplayOrder)
+                .Select(image => new PublicProductImageResponse(
+                    $"/api/public/products/images/{Uri.EscapeDataString(Path.GetFileName(image.ImageUrl))}",
+                    image.AltText,
+                    image.DisplayOrder,
+                    image.IsPrimary))
                 .ToArray());
 
     private static ProductImageResponse ToImageResponse(ProductImage image) =>

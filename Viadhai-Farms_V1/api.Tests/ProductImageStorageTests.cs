@@ -13,6 +13,34 @@ namespace ViadhaiFarms.Api.Tests;
 public sealed class ProductImageStorageTests
 {
     [Fact]
+    public async Task MoreThanMaximumImagesAreRejectedBeforeOpeningAnyFiles()
+    {
+        var directory = CreateTemporaryDirectory();
+        try
+        {
+            var storage = CreateStorage(directory);
+            var files = Enumerable.Range(0, ProductImageStorage.MaximumImagesPerUpload + 1)
+                .Select(index => (IFormFile)new FormFile(
+                    Stream.Null,
+                    0,
+                    1,
+                    "images",
+                    $"image-{index}.png"))
+                .ToArray();
+
+            var (images, errors) = await storage.SaveAsync(files, CancellationToken.None);
+
+            Assert.Null(images);
+            Assert.Contains("images", errors!.Keys);
+            Assert.Empty(Directory.GetFiles(directory));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task ValidPngIsSavedWithServerGeneratedName()
     {
         var directory = CreateTemporaryDirectory();

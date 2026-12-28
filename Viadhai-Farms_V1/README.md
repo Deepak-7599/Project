@@ -2,7 +2,8 @@
 
 Angular and ASP.NET Core website for Viadhai Farms. The application includes
 ASP.NET Core Identity, SQL Server persistence, role-based authentication,
-product and About Us management, and customer product enquiries.
+product and About Us management, customer product enquiries, and Admin customer
+and enquiry management.
 
 ## Stack
 
@@ -137,6 +138,11 @@ different origin, set `Cors__AllowedOrigins__0` to that exact origin.
 | DELETE | `/api/admin/products/{id}` | Admin (soft delete) |
 | POST | `/api/admin/products/{id}/images` | Admin |
 | DELETE | `/api/admin/products/{id}/images/{imageId}` | Admin |
+| GET | `/api/admin/customers` | Admin |
+| GET | `/api/admin/customers/countries` | Admin |
+| GET | `/api/admin/customers/{customerId}/enquiries` | Admin |
+| GET | `/api/admin/enquiries` | Admin |
+| GET | `/api/admin/customers/export.xlsx` | Admin |
 | POST | `/api/auth/register` | Guest |
 | POST | `/api/auth/admins` | Admin |
 | GET | `/api/auth/admins/{id}` | Admin |
@@ -159,19 +165,23 @@ Admin recipient; a mail failure does not remove the enquiry.
 - `/register`, `/login` — Guest-only; customer form captures company, country,
   international mobile (`+` country code), password, and optional unchecked-by-default marketing consent
 - `/products`, `/products/:id`, `/about` — Customer or Admin
-- `/admin/products`, `/admin/about`, `/admin/customers`, `/admin/enquiries`,
-  `/admin/accounts/new` — Admin
+- `/admin/products`, `/admin/about`, `/admin/customers`,
+  `/admin/customers/:id/enquiries`, `/admin/enquiries`, `/admin/accounts/new` — Admin
 
 Product details provide an enquiry dialog prefilled from the signed-in
 Customer's profile. `/enquiries/new` redirects to `/products`. The Admin
 `/admin/products` route provides product CRUD and image management.
+The Admin customer directory supports search, country and registration-date
+filters, paging, customer enquiry history, and filtered Excel export. The
+separate Admin enquiries page lists all customer enquiries. Customer API
+responses and exports omit passwords and Identity hashes; Excel text cells are
+written as literal text.
 Product images are kept outside the repository in the local application data
 directory by default; `Storage:ProductImagesPath` can override that location.
 Uploads accept JPEG, PNG, and WebP files up to 5 MiB each, with up to 10 images
 per product; the API verifies image signatures/content independently of client
-MIME claims. The Admin customer and enquiry list pages remain guarded
-placeholders for a later module. Logout clears the browser session and returns
-to Home; the JWT is stateless and is not server-revoked.
+MIME claims. Logout clears the browser session and returns to Home; the JWT is
+stateless and is not server-revoked.
 
 ## Validation
 

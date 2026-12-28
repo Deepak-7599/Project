@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using ViadhaiFarms.Api.Domain.Entities;
+using ViadhaiFarms.Api.Features.Admin;
 using ViadhaiFarms.Api.Features.About;
 using ViadhaiFarms.Api.Features.Auth;
 using ViadhaiFarms.Api.Features.Enquiries;
@@ -61,6 +62,7 @@ builder.Services.AddSingleton<IEnquiryEmailSender, SmtpEnquiryEmailSender>();
 builder.Services.Configure<SmtpSettings>(
     builder.Configuration.GetSection(SmtpSettings.SectionName));
 builder.Services.AddScoped<IProductService, ProductService>();
+builder.Services.AddScoped<IAdminQueryService, AdminQueryService>();
 builder.Services.AddSingleton<IProductImageStorage, ProductImageStorage>();
 builder.Services.AddValidation();
 builder.Services.AddOpenApi();
@@ -123,6 +125,7 @@ app.MapAuthEndpoints();
 app.MapProductEndpoints();
 app.MapAboutEndpoints();
 app.MapEnquiryEndpoints();
+app.MapAdminEndpoints();
 var spaIndexPath = Path.Combine(
     app.Environment.WebRootPath ?? Path.Combine(app.Environment.ContentRootPath, "wwwroot"),
     "index.html");

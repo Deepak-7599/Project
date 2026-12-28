@@ -93,6 +93,36 @@ Prerequisites: .NET 10 SDK, Node.js 26 LTS, npm, and SQL Server or Docker.
    `http://localhost:4200`. EF Core applies migrations and seeds roles/Admin
    before the API begins serving requests.
 
+## Single-site MonsterASP.NET deployment
+
+MonsterASP.NET blocks `npm` from its .NET build process. Build the Angular
+production files locally and copy them into the API's `wwwroot` before pushing:
+
+```sh
+cd Viadhai-Farms_V1/client
+npm ci
+npm run build:monster
+```
+
+Commit the generated `api/wwwroot` files with the source changes each time the
+Angular app changes. Monster then only needs to publish the .NET project; it
+does not need Node.js or npm. In Git deploy, select
+`Viadhai-Farms_V1/api/ViadhaiFarms.Api.csproj` as the .NET application.
+
+Set production secrets as website environment variables, including
+`ConnectionStrings__Default`, `Jwt__Key`, `Jwt__Issuer`, `Jwt__Audience`,
+`BootstrapAdmin__Email`, and `BootstrapAdmin__Password`. The API applies its
+EF Core migrations and seeds the initial roles, Admin, and sample products on
+startup. Configure `Storage__ProductImagesPath` to a writable persistent
+directory such as `App_Data/ProductImages`; image files are stored separately
+from SQL Server and must be backed up separately.
+
+The Angular app calls `/api` on the same origin, and ASP.NET serves Angular
+routes through `index.html`. Local `npm start` uses the Angular dev-server
+proxy to forward `/api` requests to `http://localhost:5050`. CORS is disabled
+by default for same-origin production requests; if the client is hosted on a
+different origin, set `Cors__AllowedOrigins__0` to that exact origin.
+
 ## API endpoints in this module
 
 | Method | Path | Allowed role |

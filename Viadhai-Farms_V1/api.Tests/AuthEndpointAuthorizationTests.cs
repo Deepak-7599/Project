@@ -102,6 +102,55 @@ public sealed class AuthEndpointAuthorizationTests
         Assert.Equal("Too many requests.", problem.RootElement.GetProperty("title").GetString());
     }
 
+    [Fact]
+    public async Task RegistrationIsRateLimitedByClientIp()
+    {
+        await using var app = CreateApp();
+        await app.StartAsync();
+        using var client = app.GetTestClient();
+        for (var attempt = 0; attempt < 5; attempt++)
+        {
+            using var response = await client.PostAsync(
+                "/api/auth/register",
+                new StringContent(
+                    """
+                    {
+                      "fullName": "Test Buyer",
+                      "email": "buyer@example.com",
+                      "password": "StrongPassword!2026",
+                      "companyName": "Example Imports",
+                      "country": "United States",
+                      "mobile": "+14155550123",
+                      "marketingConsent": false
+                    }
+                    """,
+                    Encoding.UTF8,
+                    "application/json"));
+
+            Assert.Equal(StatusCodes.Status201Created, (int)response.StatusCode);
+        }
+
+        using var limitedResponse = await client.PostAsync(
+            "/api/auth/register",
+            new StringContent(
+                """
+                {
+                  "fullName": "Test Buyer",
+                  "email": "buyer@example.com",
+                  "password": "StrongPassword!2026",
+                  "companyName": "Example Imports",
+                  "country": "United States",
+                  "mobile": "+14155550123",
+                  "marketingConsent": false
+                }
+                """,
+                Encoding.UTF8,
+                "application/json"));
+
+        Assert.Equal(StatusCodes.Status429TooManyRequests, (int)limitedResponse.StatusCode);
+        Assert.Equal("application/problem+json", limitedResponse.Content.Headers.ContentType?.MediaType);
+    }
+
     private static WebApplication CreateApp()
     {
         var builder = WebApplication.CreateBuilder();
@@ -152,7 +201,20 @@ public sealed class AuthEndpointAuthorizationTests
         public Task<RegistrationOutcome> RegisterAsync(
             RegisterRequest request,
             CancellationToken cancellationToken) =>
-            throw new NotSupportedException();
+            Task.FromResult(new RegistrationOutcome(
+                new AuthResponse(
+                    "test-token",
+                    DateTimeOffset.UtcNow.AddMinutes(5),
+                    new AuthUserResponse(
+                        42,
+                        request.FullName,
+                        request.Email,
+                        UserRoles.Customer,
+                        request.CompanyName,
+                        request.Country,
+                        request.Mobile)),
+                null,
+                false));
 
         public Task<AdminRegistrationOutcome> RegisterAdminAsync(
             RegisterAdminRequest request,

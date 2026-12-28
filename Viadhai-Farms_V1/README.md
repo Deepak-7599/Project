@@ -60,8 +60,10 @@ Prerequisites: .NET 10 SDK, Node.js 26 LTS, npm, and SQL Server or Docker.
    dotnet user-secrets set "Jwt:Key" "REPLACE_WITH_A_RANDOM_SECRET_OF_AT_LEAST_32_BYTES" --project api
    dotnet user-secrets set "Jwt:Issuer" "ViadhaiFarms" --project api
    dotnet user-secrets set "Jwt:Audience" "ViadhaiFarms.Web" --project api
+   dotnet user-secrets set "Jwt:LifetimeMinutes" "60" --project api
    dotnet user-secrets set "BootstrapAdmin:Email" "admin@example.com" --project api
    dotnet user-secrets set "BootstrapAdmin:Password" "REPLACE_WITH_A_STRONG_ADMIN_PASSWORD" --project api
+   dotnet user-secrets set "BootstrapAdmin:FullName" "Viadhai Farms Admin" --project api
    dotnet user-secrets set "Smtp:Host" "YOUR_SMTP_HOST" --project api
    dotnet user-secrets set "Smtp:Port" "587" --project api
    dotnet user-secrets set "Smtp:UserName" "YOUR_SMTP_USERNAME" --project api
@@ -75,8 +77,10 @@ Prerequisites: .NET 10 SDK, Node.js 26 LTS, npm, and SQL Server or Docker.
    with uppercase, lowercase, a digit, and a non-alphanumeric character.
    Keep SMTP credentials out of source control. The equivalent environment
    variable names use double underscores, such as `Smtp__Host` and
-   `Smtp__Password`. SMTP settings are optional while developing; without valid
-   settings, enquiries are still saved and the notification failure is logged.
+   `Smtp__Password`. `Jwt:LifetimeMinutes` defaults to 60 and
+   `BootstrapAdmin:FullName` defaults to `Viadhai Farms Admin`. SMTP settings
+   are optional while developing; without valid settings, enquiries are still
+   saved and the notification failure is logged.
 
 3. Run the API and Angular client in separate terminals:
 
@@ -116,7 +120,9 @@ Set production secrets as website environment variables, including
 EF Core migrations and seeds the initial roles, Admin, and sample products on
 startup. Configure `Storage__ProductImagesPath` to a writable persistent
 directory such as `App_Data/ProductImages`; image files are stored separately
-from SQL Server and must be backed up separately.
+from SQL Server and must be backed up separately. Optional overrides include
+`Jwt__LifetimeMinutes` (default `60`) and `BootstrapAdmin__FullName` (default
+`Viadhai Farms Admin`).
 
 The Angular app calls `/api` on the same origin, and ASP.NET serves Angular
 routes through `index.html`. Local `npm start` uses the Angular dev-server
@@ -124,40 +130,53 @@ proxy to forward `/api` requests to `http://localhost:5050`. CORS is disabled
 by default for same-origin production requests; if the client is hosted on a
 different origin, set `Cors__AllowedOrigins__0` to that exact origin.
 
-## API endpoints in this module
+## API endpoints and access
 
-| Method | Path | Allowed role |
-| --- | --- | --- |
-| GET | `/api/products` | Customer, Admin |
-| GET | `/api/products/{id}` | Customer, Admin |
-| GET | `/api/products/images/{fileName}` | Customer, Admin |
-| POST | `/api/enquiries` | Customer |
-| GET | `/api/enquiries/{id}` | Owning Customer, Admin |
-| POST | `/api/admin/products` | Admin |
-| PUT | `/api/admin/products/{id}` | Admin |
-| DELETE | `/api/admin/products/{id}` | Admin (soft delete) |
-| POST | `/api/admin/products/{id}/images` | Admin |
-| DELETE | `/api/admin/products/{id}/images/{imageId}` | Admin |
-| GET | `/api/admin/customers` | Admin |
-| GET | `/api/admin/customers/countries` | Admin |
-| GET | `/api/admin/customers/{customerId}/enquiries` | Admin |
-| GET | `/api/admin/enquiries` | Admin |
-| GET | `/api/admin/customers/export.xlsx` | Admin |
-| POST | `/api/auth/register` | Guest |
-| POST | `/api/auth/admins` | Admin |
-| GET | `/api/auth/admins/{id}` | Admin |
-| POST | `/api/auth/login` | Guest |
-| GET | `/api/auth/me` | Customer, Admin |
-| GET | `/health` | Guest |
+| Method | Path                                          | Allowed role                         |
+| ------ | --------------------------------------------- | ------------------------------------ |
+| GET    | `/health`                                     | Public                               |
+| POST   | `/api/auth/register`                          | Public; creates a Customer           |
+| POST   | `/api/auth/login`                             | Public                               |
+| POST   | `/api/auth/admins`                            | Admin                                |
+| GET    | `/api/auth/admins/{id}`                       | Admin                                |
+| GET    | `/api/auth/me`                                | Customer, Admin                      |
+| GET    | `/api/public/products`                        | Public; Home-page summaries          |
+| GET    | `/api/public/products/images/{fileName}`      | Public; Home-page images             |
+| GET    | `/api/products`                               | Customer, Admin                      |
+| GET    | `/api/products/{id}`                          | Customer, Admin                      |
+| GET    | `/api/products/images/{fileName}`             | Customer, Admin                      |
+| POST   | `/api/admin/products`                         | Admin                                |
+| PUT    | `/api/admin/products/{id}`                    | Admin                                |
+| DELETE | `/api/admin/products/{id}`                    | Admin (soft delete)                  |
+| POST   | `/api/admin/products/{id}/images`             | Admin                                |
+| DELETE | `/api/admin/products/{id}/images/{imageId}`   | Admin                                |
+| GET    | `/api/about`                                  | Customer, Admin                      |
+| GET    | `/api/admin/about`                            | Admin                                |
+| GET    | `/api/admin/about/{id}`                       | Admin                                |
+| POST   | `/api/admin/about`                            | Admin                                |
+| PUT    | `/api/admin/about/{id}`                       | Admin                                |
+| DELETE | `/api/admin/about/{id}`                       | Admin                                |
+| POST   | `/api/enquiries`                              | Customer                             |
+| GET    | `/api/enquiries/{id}`                         | Owning Customer, Admin (any enquiry) |
+| GET    | `/api/admin/customers`                        | Admin                                |
+| GET    | `/api/admin/customers/countries`              | Admin                                |
+| GET    | `/api/admin/customers/export.xlsx`            | Admin                                |
+| GET    | `/api/admin/customers/{customerId}/enquiries` | Admin                                |
+| GET    | `/api/admin/enquiries`                        | Admin                                |
 
 OpenAPI is available at `/openapi/v1.json` in Development. The API independently
 validates JWT signatures and role claims; Angular guards are not an API security
-boundary. Identity hashes passwords and applies lockout after repeated failed
-sign-in attempts.
+boundary. Public endpoints are callable without a JWT; the public product
+summary and image endpoints supply only the teaser content displayed on Home.
+Identity hashes passwords and applies lockout after repeated failed sign-in
+attempts. Unhandled API exceptions are logged server-side and return a generic
+Problem Details response without exception details.
 
 Enquiry submission is limited to 5 attempts per Customer per 5 minutes. The
 API saves the enquiry before sending the SMTP notification to the configured
-Admin recipient; a mail failure does not remove the enquiry.
+Admin recipient; a mail failure does not remove the enquiry. Image uploads
+allow up to 10 JPEG, PNG, or WebP files per request, at 5 MiB per file, with a
+55 MiB request-body limit.
 
 ## Angular routes
 
@@ -167,6 +186,7 @@ Admin recipient; a mail failure does not remove the enquiry.
 - `/products`, `/products/:id`, `/about` — Customer or Admin
 - `/admin/products`, `/admin/about`, `/admin/customers`,
   `/admin/customers/:id/enquiries`, `/admin/enquiries`, `/admin/accounts/new` — Admin
+- `/enquiries/new` — redirects to `/products`; unknown paths redirect to `/`
 
 Product details provide an enquiry dialog prefilled from the signed-in
 Customer's profile. `/enquiries/new` redirects to `/products`. The Admin
@@ -187,5 +207,7 @@ stateless and is not server-revoked.
 
 ```sh
 dotnet test ViadhaiFarms.sln
-cd client && npm run build
+cd client
+npm test
+npm run build
 ```

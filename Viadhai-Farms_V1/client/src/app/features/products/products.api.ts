@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { resolveApiAssetUrl } from '../../core/api-url';
 import { apiBaseUrl } from '../../core/auth/auth.service';
 
 export interface ProductImage {
@@ -97,6 +98,6 @@ export class ProductsApi {
   }
 
   resolveImageUrl(imageUrl: string): string {
-    return new URL(imageUrl, `${apiBaseUrl}/`).toString();
+    return resolveApiAssetUrl(imageUrl);
   }
 }

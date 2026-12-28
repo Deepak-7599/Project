@@ -6,6 +6,9 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Metadata;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -95,6 +98,21 @@ public sealed class ProductEndpointAuthorizationTests
         Assert.Equal("/api/products/1", response.Headers.Location?.OriginalString);
         var images = await response.Content.ReadFromJsonAsync<List<ProductImageResponse>>();
         Assert.Single(images!);
+    }
+
+    [Fact]
+    public async Task ImageUploadEndpointDeclaresTheMaximumRequestSize()
+    {
+        await using var app = CreateApp();
+        await app.StartAsync();
+
+        var endpoint = app.Services.GetRequiredService<EndpointDataSource>().Endpoints
+            .OfType<RouteEndpoint>()
+            .Single(candidate =>
+                candidate.RoutePattern.RawText == "/api/admin/products/{id:int}/images");
+        var requestLimit = endpoint.Metadata.GetMetadata<IRequestSizeLimitMetadata>();
+
+        Assert.Equal(ProductImageStorage.MaximumRequestBytes, requestLimit?.MaxRequestBodySize);
     }
 
     private const string ProductJson = """

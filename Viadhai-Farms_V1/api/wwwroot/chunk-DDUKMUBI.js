@@ -1,0 +1,1 @@
+import{P as M,b as Fg,mt as g,yt as ie}from"./main-A3WDARYT.js";function w(t){t||(t=g(ie));let i=new M(e=>{if(t.destroyed){e.next();return}return t.onDestroy(e.next.bind(e))});return e=>e.pipe(Fg(i))}export{w as t};

@@ -283,6 +283,40 @@ Accept: application/json
 
 ###
 
+### Search and filter Customers (Admin only)
+GET {{ViadhaiFarms.Api_HostAddress}}/api/admin/customers?search=buyer&country=India&registeredFrom=2026-01-01&registeredTo=2026-12-31&page=1&pageSize=25
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+###
+
+### Get countries available for the Customer filter (Admin only)
+GET {{ViadhaiFarms.Api_HostAddress}}/api/admin/customers/countries
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+###
+
+### Get a Customer's enquiries (Admin only)
+GET {{ViadhaiFarms.Api_HostAddress}}/api/admin/customers/1/enquiries?page=1&pageSize=25
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+###
+
+### Get all enquiries (Admin only)
+GET {{ViadhaiFarms.Api_HostAddress}}/api/admin/enquiries?page=1&pageSize=25
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+###
+
+### Export filtered Customers to Excel (Admin only)
+GET {{ViadhaiFarms.Api_HostAddress}}/api/admin/customers/export.xlsx?country=India&registeredFrom=2026-01-01&registeredTo=2026-12-31
+Authorization: Bearer {{accessToken}}
+
+###
+
 ### Delete an About Us section (Admin only)
 DELETE {{ViadhaiFarms.Api_HostAddress}}/api/admin/about/{{aboutId}}
 Authorization: Bearer {{accessToken}}

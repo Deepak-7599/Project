@@ -1,0 +1,1 @@
+function n(i){return new URL(i,globalThis.location.origin).toString()}export{n as t};
